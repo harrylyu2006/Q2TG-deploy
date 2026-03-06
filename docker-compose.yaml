@@ -33,7 +33,7 @@ services:
       - cache:/app/.config/QQ/NapCat/temp
 
   q2tg:
-    image: ghcr.io/clansty/q2tg:sleepyfox
+    build: .
     restart: unless-stopped
     depends_on:
       - postgres

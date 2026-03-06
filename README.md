@@ -1,6 +1,6 @@
 # Q2TG Deploy
 
-基于 [clansty/Q2TG](https://github.com/clansty/Q2TG) 的一键部署方案，包含 Bug 修复脚本和 HTTPS 配置。
+基于 [clansty/Q2TG](https://github.com/clansty/Q2TG) 的一键部署方案，内置 Bug 修复，开箱即用。
 
 Q2TG 是一个 QQ 群与 Telegram 群相互转发消息的 Bot，支持文字、图片、语音、视频、文件、表情等多种消息类型的双向转发。
 
@@ -11,6 +11,16 @@ Q2TG 是一个 QQ 群与 Telegram 群相互转发消息的 Bot，支持文字、
 - 消息撤回同步
 - Rich Header 头像显示
 - Web 管理面板
+
+## 内置修复
+
+本项目通过 Dockerfile 在镜像构建时自动修复以下 Bug（参见 [PR #256](https://github.com/clansty/Q2TG/pull/256)），无需额外操作：
+
+- NapCat 好友列表字段兼容（`user_id`/`nickname` 作为 `uin`/`nick` 的回退）
+- 选择私聊时头像加载失败导致崩溃
+- 空 URL 导致 `fetchFile` 崩溃
+- 未配置 `WEB_ENDPOINT` 时 `generateRichHeaderUrl` 崩溃
+- `/setup` 内联数字键盘缺少 `length` 变量
 
 ## 前置要求
 
@@ -49,12 +59,13 @@ cd Q2TG-deploy
 | `DATABASE_URL` | 数据库连接串（密码需与上面一致） | `postgres://q2tg:your_secure_password@postgres/q2tg` |
 | `WEB_ENDPOINT` | 公网访问地址（用于 Rich Header） | `https://your-domain.com` |
 
-### 4. 启动服务
+### 4. 构建并启动
 
 ```bash
-docker compose pull
-docker compose up -d
+docker compose up -d --build
 ```
+
+> 首次启动会自动构建包含 Bug 修复的镜像，之后启动无需再加 `--build`。
 
 ### 5. 登录 QQ
 
@@ -122,23 +133,7 @@ docker compose restart napcat
 
 > **重要**：`host` 必须填 `0.0.0.0`，否则 Q2TG 容器无法连接到 NapCat。
 
-### 7. 应用 Bug 修复
-
-当前 `sleepyfox` 镜像存在一些已知 Bug（参见 [PR #256](https://github.com/clansty/Q2TG/pull/256)），运行修复脚本：
-
-```bash
-./fix-bugs.sh
-docker compose restart q2tg
-```
-
-修复内容：
-- NapCat 好友列表字段兼容（`user_id`/`nickname` 作为 `uin`/`nick` 的回退）
-- 选择私聊时头像加载失败导致崩溃
-- 空 URL 导致 `fetchFile` 崩溃
-- 未配置 `WEB_ENDPOINT` 时 `generateRichHeaderUrl` 崩溃
-- `/setup` 内联数字键盘缺少 `length` 变量
-
-### 8. 配置 Bot
+### 7. 配置 Bot
 
 在 Telegram 中向 Bot 发送 `/setup`，按提示完成配置：
 
@@ -187,12 +182,9 @@ docker compose logs napcat --tail 50
 # 重启服务
 docker compose restart q2tg
 
-# 更新镜像
-docker compose pull
+# 更新上游镜像并重新构建（修复会自动应用）
+docker compose build --pull --no-cache
 docker compose up -d
-# 更新后需要重新运行 fix-bugs.sh
-./fix-bugs.sh
-docker compose restart q2tg
 ```
 
 ## 致谢

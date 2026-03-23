@@ -1,0 +1,8 @@
+FROM mlikiowa/napcat-docker:latest
+
+# Patch entrypoint to increase sendMsg timeout at startup
+# 10s base + 256KB/s → 30s base + 128KB/s
+# Prevents false "forwarding failed" when image upload is slow but succeeds
+COPY napcat-entrypoint.sh /napcat-entrypoint.sh
+RUN chmod +x /napcat-entrypoint.sh
+CMD ["/napcat-entrypoint.sh"]

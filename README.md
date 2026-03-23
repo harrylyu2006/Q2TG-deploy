@@ -21,6 +21,7 @@ Q2TG 是一个 QQ 群与 Telegram 群相互转发消息的 Bot，支持文字、
 - 空 URL 导致 `fetchFile` 崩溃
 - 未配置 `WEB_ENDPOINT` 时 `generateRichHeaderUrl` 崩溃
 - `/setup` 内联数字键盘缺少 `length` 变量
+- NapCat 图片发送超时时间过短，导致图片实际发送成功但误报"转发失败"（10秒 → 30秒基础超时）
 
 ## 前置要求
 
